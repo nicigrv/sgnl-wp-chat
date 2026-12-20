@@ -1,0 +1,71 @@
+<?php
+/**
+ * Einstellungen (Option "sgnl_chat").
+ *
+ * Geheimnisse können statt in der Datenbank auch in der wp-config.php stehen:
+ *   define( 'SGNL_CHAT_ANTHROPIC_KEY', '…' );
+ *   define( 'SGNL_CHAT_GRAPH_SECRET', '…' );
+ *
+ * @package sgnl-chat
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Standardwerte.
+ *
+ * @return array
+ */
+function sgnl_chat_defaults() {
+	return array(
+		'enabled'        => 1,
+		'title'          => 'Fragen an die SG Neptun',
+		'greeting'       => "Hallo! 👋 Ich bin der digitale Assistent der SG Neptun Lampertheim. Ich kenne alle Inhalte unserer Website – frag mich z. B. nach Trainingszeiten, Schwimmkursen, Terminen oder Ansprechpartnern.\n\nWenn ich nicht weiterhelfen kann, gebe ich deine Frage an unser Team weiter.",
+		'reply_time'     => 'Unser Team antwortet in der Regel innerhalb von 1–2 Tagen – per E-Mail und hier im Chat.',
+		'api_key'        => '',
+		'model'          => 'claude-haiku-5-5',
+		'graph_tenant'   => '',
+		'graph_client'   => '',
+		'graph_secret'   => '',
+		'graph_sender'   => '',
+		'notify'         => '',
+		'reply_to'       => '',
+		'privacy_url'    => '',
+		'retention_days' => 180,
+		'rate_limit'     => 30,
+		'position'       => 'left',
+		'extra'          => '',
+	);
+}
+
+/**
+ * Einstellungen lesen.
+ *
+ * @param string|null $key Einzelner Wert.
+ * @return mixed
+ */
+function sgnl_chat_opt( $key = null ) {
+	$o = wp_parse_args( (array) get_option( 'sgnl_chat', array() ), sgnl_chat_defaults() );
+	if ( defined( 'SGNL_CHAT_ANTHROPIC_KEY' ) && SGNL_CHAT_ANTHROPIC_KEY ) {
+		$o['api_key'] = SGNL_CHAT_ANTHROPIC_KEY;
+	}
+	if ( defined( 'SGNL_CHAT_GRAPH_SECRET' ) && SGNL_CHAT_GRAPH_SECRET ) {
+		$o['graph_secret'] = SGNL_CHAT_GRAPH_SECRET;
+	}
+	if ( '' === $o['privacy_url'] ) {
+		$o['privacy_url'] = (string) get_privacy_policy_url();
+	}
+	return null === $key ? $o : ( $o[ $key ] ?? null );
+}
+
+/**
+ * E-Mail-Adressen für Benachrichtigungen.
+ *
+ * @return string[]
+ */
+function sgnl_chat_notify_list() {
+	$list = array_filter( array_map( 'trim', preg_split( '/[\s,;]+/', (string) sgnl_chat_opt( 'notify' ) ) ), 'is_email' );
+	return $list ? array_values( $list ) : array( get_option( 'admin_email' ) );
+}

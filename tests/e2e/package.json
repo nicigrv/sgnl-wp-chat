@@ -1,0 +1,8 @@
+{
+  "name": "sgnl-chat-e2e",
+  "private": true,
+  "description": "Browser-Tests (Playwright) für den SG Neptun Chat – laufen auf GitHub Actions",
+  "dependencies": {
+    "playwright": "1.55.0"
+  }
+}

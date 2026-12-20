@@ -1,0 +1,62 @@
+/* SG Neptun Chat – Dashboard */
+.sgnl-ca { --navy: #0B2A5B; --primary: #1F44B8; --water: #EEF5FA; --line: #DCE6F0; --muted: #5B6B83;
+	display: grid; grid-template-columns: 340px 1fr; gap: 0; margin-top: 14px; height: calc(100vh - 170px); min-height: 520px;
+	background: #fff; border: 1px solid #c3c4c7; border-radius: 10px; overflow: hidden; }
+.sgnl-ca__side { display: flex; flex-direction: column; border-right: 1px solid #dcdcde; min-height: 0; background: #fbfbfc; }
+.sgnl-ca__tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px 10px 6px; }
+.sgnl-ca__tabs button { border: 1px solid #dcdcde; background: #fff; border-radius: 999px; padding: 3px 10px; font-size: 12.5px; cursor: pointer; color: #2c3338; }
+.sgnl-ca__tabs button span { color: #646970; }
+.sgnl-ca__tabs button[aria-selected="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+.sgnl-ca__tabs button[aria-selected="true"] span { color: #dbe4ff; }
+.sgnl-ca__search { margin: 4px 10px 8px; }
+.sgnl-ca__list { list-style: none; margin: 0; padding: 0 6px 10px; overflow-y: auto; flex: 1; }
+.sgnl-ca__list li { margin: 0 0 4px; }
+.sgnl-ca__none { padding: 20px; color: #646970; text-align: center; }
+.sgnl-ca__item { display: grid; gap: 3px; width: 100%; text-align: left; padding: 10px 12px; border: 1px solid transparent; border-radius: 8px; background: transparent; cursor: pointer; color: #2c3338; position: relative; }
+.sgnl-ca__item:hover { background: #fff; border-color: #dcdcde; }
+.sgnl-ca__item.is-active { background: #fff; border-color: var(--primary); box-shadow: 0 1px 4px rgba(31, 68, 184, .12); }
+.sgnl-ca__item.is-unread strong::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #d63638; margin-right: 6px; vertical-align: 1px; }
+.sgnl-ca__item-top { display: flex; justify-content: space-between; gap: 8px; }
+.sgnl-ca__item-top strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sgnl-ca__item-top time { color: #646970; font-size: 12px; white-space: nowrap; }
+.sgnl-ca__item-last { color: #50575e; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sgnl-ca__pill { justify-self: start; font-size: 11px; padding: 1px 8px; border-radius: 999px; background: #f0f0f1; color: #50575e; }
+.sgnl-ca__pill--waiting { background: #fcf0f1; color: #b32d2e; font-weight: 600; }
+.sgnl-ca__pill--open { background: #e7f0ff; color: var(--primary); }
+.sgnl-ca__pill--closed { background: #edfaef; color: #00753c; }
+
+.sgnl-ca__main { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.sgnl-ca__empty { margin: auto; text-align: center; color: #646970; }
+.sgnl-ca__empty .dashicons { font-size: 48px; width: 48px; height: 48px; color: #c3c4c7; }
+.sgnl-ca__head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; padding: 14px 18px; border-bottom: 1px solid #dcdcde; }
+.sgnl-ca__who { display: grid; gap: 2px; }
+.sgnl-ca__who strong { font-size: 15px; color: var(--navy); }
+.sgnl-ca__muted { color: #646970; font-size: 12.5px; }
+.sgnl-ca__actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sgnl-ca__del { color: #b32d2e !important; }
+.sgnl-ca__msgs { flex: 1; overflow-y: auto; padding: 16px 18px; background: var(--water); display: flex; flex-direction: column; gap: 10px; }
+.sgnl-ca__msg { max-width: 78%; display: grid; gap: 3px; }
+.sgnl-ca__msg--visitor { align-self: flex-start; }
+.sgnl-ca__msg--bot, .sgnl-ca__msg--agent, .sgnl-ca__msg--note { align-self: flex-end; justify-items: end; }
+.sgnl-ca__meta { font-size: 11.5px; color: #646970; }
+.sgnl-ca__bubble { padding: 9px 13px; border-radius: 14px; background: #fff; border: 1px solid var(--line); line-height: 1.5; overflow-wrap: anywhere; }
+.sgnl-ca__bubble ul { list-style: disc; margin: 4px 0 4px 18px; }
+.sgnl-ca__msg--visitor .sgnl-ca__bubble { border-top-left-radius: 4px; }
+.sgnl-ca__msg--bot .sgnl-ca__bubble { background: #f6f7f7; color: #3c434a; border-top-right-radius: 4px; }
+.sgnl-ca__msg--agent .sgnl-ca__bubble { background: var(--primary); border-color: var(--primary); color: #fff; border-top-right-radius: 4px; }
+.sgnl-ca__msg--agent .sgnl-ca__bubble a { color: #fff; }
+.sgnl-ca__msg--note .sgnl-ca__bubble { background: #fff8e1; border-color: #f0d48a; }
+.sgnl-ca__src { font-size: 11.5px; color: #646970; }
+.sgnl-ca__sys { align-self: center; max-width: 85%; text-align: center; font-size: 12px; color: #646970; border: 1px dashed #c3c4c7; background: #fff; border-radius: 10px; padding: 6px 12px; }
+.sgnl-ca__reply { border-top: 1px solid #dcdcde; padding: 12px 18px 10px; background: #fff; }
+.sgnl-ca__reply textarea { width: 100%; resize: vertical; min-height: 84px; border-radius: 8px; }
+.sgnl-ca__reply-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 8px; }
+.sgnl-ca__spacer { flex: 1; }
+.sgnl-ca__hint { margin: 6px 0 0; color: #8c8f94; font-size: 12px; }
+.sgnl-ca__reply.is-busy { opacity: .6; pointer-events: none; }
+@media (max-width: 960px) {
+	.sgnl-ca { grid-template-columns: 1fr; height: auto; }
+	.sgnl-ca__side { max-height: 320px; border-right: 0; border-bottom: 1px solid #dcdcde; }
+	.sgnl-ca__main { min-height: 560px; }
+	.sgnl-ca__msg { max-width: 92%; }
+}

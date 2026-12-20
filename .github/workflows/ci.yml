@@ -1,0 +1,185 @@
+# Tests & Release – SG Neptun Chat
+#
+# Bei jedem Push (alle Branches) und bei Pull Requests:
+#   1. PHP-Syntax mit PHP 7.4, 8.1 und 8.3, JavaScript-Syntax
+#   2. Frische WordPress-Installation (+ MySQL) mit Theme, sgnl-core und Chat; Funktionstests
+#      (tests/run.php, KI und Mails simuliert), Seiten über HTTP, Browser-Tests mit Screenshots
+# Nur auf "main" und nur wenn alles grün ist: neue Versionsnummer → GitHub-Release mit ZIP,
+# WordPress zeigt das Update danach unter Dashboard → Aktualisierungen an.
+name: Tests & Release
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  SLUG: sgnl-chat
+  MAIN_FILE: sgnl-chat.php
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  lint:
+    name: Syntax (PHP ${{ matrix.php }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.1', '8.3']
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: php -l
+        run: |
+          errors=$(find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l 2>&1 | grep -v '^No syntax errors' || true)
+          if [ -n "$errors" ]; then echo "$errors"; exit 1; fi
+          echo "Alle PHP-Dateien fehlerfrei."
+      - name: node --check
+        run: for f in assets/*.js tests/e2e/*.js; do node --check "$f"; done
+
+  wordpress:
+    name: WordPress-Tests
+    needs: lint
+    runs-on: ubuntu-24.04
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      WP_DIR: /tmp/wp
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: chat
+      - name: sgnl-core (main) holen
+        uses: actions/checkout@v5
+        with:
+          repository: nicigrv/sgnl-wp-core
+          ref: main
+          path: core
+      - name: Theme (main) holen
+        uses: actions/checkout@v5
+        with:
+          repository: nicigrv/sgnl-wp-theme
+          ref: main
+          path: theme
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: wp-cli
+          extensions: mysqli, gd, zip
+          coverage: none
+
+      - name: WordPress installieren
+        run: chat/tests/ci/setup.sh chat core theme
+
+      - name: Funktionstests (tests/run.php)
+        run: |
+          cd "$WP_DIR"
+          wp eval-file wp-content/plugins/sgnl-chat/tests/run.php
+          if grep -E 'PHP (Fatal|Parse|Warning|Notice)' /tmp/wp-debug.log; then echo "PHP-Fehler oder Warnungen während der Tests"; exit 1; fi
+
+      - name: Webserver starten
+        run: |
+          cd "$WP_DIR"
+          nohup env WP_DIR="$WP_DIR" php -S 127.0.0.1:8080 wp-content/plugins/sgnl-chat/tests/ci/router.php > /tmp/php-server.log 2>&1 &
+          for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8080/ && break; sleep 1; done
+
+      - name: Seiten über HTTP prüfen
+        run: |
+          set -e
+          : > /tmp/wp-debug.log
+          while read -r u; do
+            [ -z "$u" ] && continue
+            code=$(curl -s -o /tmp/page.html -w '%{http_code}' "http://127.0.0.1:8080$u")
+            echo "$u → $code"; [ "$code" = "200" ]
+            grep -q 'sgnl-chat/assets/widget.js' /tmp/page.html || { echo "Chat-Skript fehlt auf $u"; exit 1; }
+          done < "$WP_DIR/wp-content/plugins/sgnl-chat/tests/ci/urls.txt"
+          code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080/wp-json/sgnl-chat/v1/admin/list")
+          echo "admin/list ohne Anmeldung → $code"; [ "$code" = "401" ] || [ "$code" = "403" ]
+          if grep -E 'PHP (Fatal|Parse|Warning|Notice)' /tmp/wp-debug.log; then exit 1; fi
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Browser-Tests (Playwright)
+        run: |
+          cd "$WP_DIR/wp-content/plugins/sgnl-chat/tests/e2e"
+          npm install --no-audit --no-fund --silent
+          npx playwright install --with-deps chromium > /dev/null
+          node e2e.js
+          if grep -E 'PHP (Fatal|Parse|Warning|Notice)' /tmp/wp-debug.log; then exit 1; fi
+
+      - name: Screenshots & Protokolle hochladen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-und-protokolle
+          path: |
+            /tmp/wp/wp-content/plugins/sgnl-chat/tests/e2e/shots/
+            /tmp/wp-debug.log
+            /tmp/php-server.log
+            /tmp/sgnl-chat-mails.log
+          if-no-files-found: ignore
+
+  release:
+    name: Release
+    needs: wordpress
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Version lesen
+        id: v
+        run: |
+          VERSION=$(grep -m1 -E '^[ *]*Version:' "$MAIN_FILE" | sed -E 's/.*Version:[[:space:]]*//' | tr -d '\r[:space:]')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: ZIP bauen
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          git archive --format=zip --prefix="$SLUG/" -o "$SLUG.zip" HEAD
+          unzip -l "$SLUG.zip" | tail -1
+
+      - name: Änderungen seit der letzten Version
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          PREV=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          if [ -n "$PREV" ]; then RANGE="$PREV..HEAD"; else RANGE="HEAD"; fi
+          git log --no-merges --pretty='- %s' $RANGE | grep -v -i -E '^- (tests?:|ci:)' > notes.md || true
+          [ -s notes.md ] || echo "- Version ${{ steps.v.outputs.version }}" > notes.md
+
+      - name: Release anlegen
+        if: steps.v.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ steps.v.outputs.tag }}" "$SLUG.zip" --target "$GITHUB_SHA" --title "${{ steps.v.outputs.tag }}" --notes-file notes.md
