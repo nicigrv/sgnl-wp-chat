@@ -4,7 +4,7 @@
 	var C = window.sgnlChat;
 	if (!C || !document.body) { return; }
 
-	var KEY = 'sgnl-chat', state = load(), root, panel, launcher, list, form, composer, input, badge, statusBar, polling = 0, busy = false, lastId = 0, openNow = false, conv = null;
+	var KEY = 'sgnl-chat', state = load(), root, panel, body, launcher, list, form, composer, input, badge, statusBar, polling = 0, busy = false, lastId = 0, openNow = false, conv = null;
 
 	/* ---------- Speicher ---------- */
 	function load() {
@@ -86,20 +86,21 @@
 					'</div>' +
 				'</header>' +
 				'<div class="sgnl-chat__status" hidden></div>' +
+				'<div class="sgnl-chat__body">' +
 				'<div class="sgnl-chat__list" aria-live="polite"></div>' +
 				'<form class="sgnl-chat__start" novalidate>' +
-					'<label class="sgnl-chat__field"><span>Deine Frage</span><textarea name="question" rows="3" maxlength="2000" required placeholder="z. B. Wann ist Training für Kinder?"></textarea></label>' +
+					'<label class="sgnl-chat__field"><span>Deine Frage</span><textarea name="question" rows="2" maxlength="2000" required placeholder="z. B. Wann ist Training für Kinder?"></textarea></label>' +
 					'<div class="sgnl-chat__row">' +
 						'<label class="sgnl-chat__field"><span>Name <em>(freiwillig)</em></span><input name="name" type="text" autocomplete="name" maxlength="120"></label>' +
-						'<label class="sgnl-chat__field"><span>E-Mail <em>*</em></span><input name="email" type="email" autocomplete="email" required maxlength="190"></label>' +
+						'<label class="sgnl-chat__field"><span>E-Mail <em>(für die Antwort)</em></span><input name="email" type="email" autocomplete="email" required maxlength="190"></label>' +
 					'</div>' +
 					'<label class="sgnl-chat__hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>' +
-					'<label class="sgnl-chat__consent"><input type="checkbox" name="consent" required> <span>Meine Angaben und Nachrichten werden gespeichert, um meine Frage zu beantworten – zuerst durch einen KI-Assistenten (Claude von Anthropic), bei Bedarf durch das Team der SG Neptun. ' +
+					'<label class="sgnl-chat__consent"><input type="checkbox" name="consent" required> <span>Einverstanden: Meine Angaben werden gespeichert und von einem KI-Assistenten (Claude, Anthropic) bzw. dem Team der SG Neptun beantwortet. ' +
 						(C.privacy ? '<a href="' + esc(C.privacy) + '" target="_blank" rel="noopener">Datenschutz</a>' : '') + '</span></label>' +
-					'<p class="sgnl-chat__hint">Die E-Mail-Adresse brauchen wir, damit dir unser Team antworten kann, falls der Assistent nicht weiterweiß.</p>' +
 					'<p class="sgnl-chat__error" role="alert" hidden></p>' +
-					'<button type="submit" class="sgnl-chat__btn sgnl-chat__btn--primary">Chat starten</button>' +
+					'<button type="submit" class="sgnl-chat__btn sgnl-chat__btn--primary">Frage senden</button>' +
 				'</form>' +
+				'</div>' +
 				'<form class="sgnl-chat__composer" hidden>' +
 					'<label class="sgnl-chat__sr" for="sgnl-chat-input">Nachricht</label>' +
 					'<textarea id="sgnl-chat-input" rows="1" maxlength="2000" placeholder="Nachricht schreiben …"></textarea>' +
@@ -110,6 +111,7 @@
 		panel = root.querySelector('.sgnl-chat__panel');
 		launcher = root.querySelector('.sgnl-chat__launcher');
 		list = root.querySelector('.sgnl-chat__list');
+		body = root.querySelector('.sgnl-chat__body');
 		form = root.querySelector('.sgnl-chat__start');
 		composer = root.querySelector('.sgnl-chat__composer');
 		input = composer.querySelector('textarea');
@@ -213,6 +215,7 @@
 		if (busy) { h += '<div class="sgnl-chat__msg sgnl-chat__msg--bot"><span class="sgnl-chat__who">Assistent</span><div class="sgnl-chat__bubble sgnl-chat__typing" aria-label="schreibt"><i></i><i></i><i></i></div></div>'; }
 		list.innerHTML = h;
 		form.hidden = !!state.token;
+		panel.classList.toggle('is-intro', !state.token);
 		composer.hidden = !state.token;
 		var sub = root.querySelector('.sgnl-chat__sub');
 		var st = conv ? conv.status : '';
@@ -221,13 +224,16 @@
 			statusBar.hidden = false;
 			statusBar.innerHTML = ICON.team + '<span>' + (st === 'waiting' ? 'Beim Team – ' + esc(C.replyTime) : 'Du schreibst mit dem Team. Antworten kommen auch per E-Mail.') + '</span>';
 		} else {
-			sub.textContent = C.ai ? 'Digitaler Assistent · antwortet sofort' : 'Wir antworten per E-Mail und hier';
+			sub.textContent = C.ai ? 'Assistent · antwortet sofort' : 'Antwort per E-Mail und hier';
 			statusBar.hidden = true;
 		}
 		input.disabled = busy;
 		scrollDown();
 	}
-	function scrollDown() { list.scrollTop = list.scrollHeight; }
+	function scrollDown() {
+		if (!state.token) { body.scrollTop = 0; return; }
+		list.scrollTop = list.scrollHeight;
+	}
 	function add(newMsgs) {
 		(newMsgs || []).forEach(function (m) {
 			if (m.id && msgs.some(function (x) { return x.id === m.id; })) { return; }
