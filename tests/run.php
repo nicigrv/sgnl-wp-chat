@@ -114,6 +114,7 @@ t_ok( $info && $info['chunks'] >= 3 && ! get_option( 'sgnl_chat_index_queue' ), 
 t_section( 'KI-Assistent' );
 update_option( 'sgnl_chat', array_merge( sgnl_chat_defaults(), array( 'api_key' => 'test-key', 'notify' => 'team@example.org, vorstand@example.org', 'extra' => 'Probetraining nur nach Anmeldung.' ) ) );
 t_ok( sgnl_chat_ai_ready(), 'Mit API-Schlüssel eingerichtet' );
+t_eq( sgnl_chat_opt( 'graph_sender' ), 'no-reply@sgnl.de', 'Standard-Absender no-reply@sgnl.de' );
 $sent = null;
 add_filter( 'pre_http_request', function ( $pre, $args, $url ) use ( &$sent ) {
 	if ( false !== strpos( $url, 'api.anthropic.com' ) ) {

@@ -29,7 +29,7 @@ function sgnl_chat_defaults() {
 		'graph_tenant'   => '',
 		'graph_client'   => '',
 		'graph_secret'   => '',
-		'graph_sender'   => '',
+		'graph_sender'   => 'no-reply@sgnl.de',
 		'notify'         => '',
 		'reply_to'       => '',
 		'privacy_url'    => '',

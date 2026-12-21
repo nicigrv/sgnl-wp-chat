@@ -103,6 +103,9 @@ function sgnl_chat_sanitize( $in ) {
 	foreach ( array( 'graph_sender', 'reply_to' ) as $k ) {
 		$out[ $k ] = sanitize_email( $in[ $k ] ?? $old[ $k ] );
 	}
+	if ( '' === $out['graph_sender'] ) {
+		$out['graph_sender'] = 'no-reply@sgnl.de';
+	}
 	$out['notify']         = implode( ', ', array_filter( array_map( 'sanitize_email', preg_split( '/[\s,;]+/', (string) ( $in['notify'] ?? '' ) ) ) ) );
 	$out['privacy_url']    = esc_url_raw( $in['privacy_url'] ?? '' );
 	$out['retention_days'] = max( 7, min( 3650, (int) ( $in['retention_days'] ?? 180 ) ) );
@@ -253,7 +256,7 @@ function sgnl_chat_page_settings() {
 				sgnl_chat_row( __( 'Verzeichnis-ID (Tenant)', 'sgnl-chat' ), '<input type="text" class="regular-text code" name="' . $n . '[graph_tenant]" value="' . esc_attr( $o['graph_tenant'] ) . '">' );
 				sgnl_chat_row( __( 'Anwendungs-ID (Client)', 'sgnl-chat' ), '<input type="text" class="regular-text code" name="' . $n . '[graph_client]" value="' . esc_attr( $o['graph_client'] ) . '">' );
 				sgnl_chat_row( __( 'Geheimer Clientschlüssel', 'sgnl-chat' ), $secret( 'graph_secret', 'SGNL_CHAT_GRAPH_SECRET' ) );
-				sgnl_chat_row( __( 'Absender-Postfach', 'sgnl-chat' ), '<input type="email" class="regular-text" name="' . $n . '[graph_sender]" value="' . esc_attr( $o['graph_sender'] ) . '" placeholder="info@sgnl.de">' );
+				sgnl_chat_row( __( 'Absender-Postfach', 'sgnl-chat' ), '<input type="email" class="regular-text" name="' . $n . '[graph_sender]" value="' . esc_attr( $o['graph_sender'] ) . '" placeholder="no-reply@sgnl.de">', __( 'Standard: no-reply@sgnl.de. Antworten der Besucher gehen an die Antwortadresse.', 'sgnl-chat' ) );
 				sgnl_chat_row( __( 'Antwortadresse', 'sgnl-chat' ), '<input type="email" class="regular-text" name="' . $n . '[reply_to]" value="' . esc_attr( $o['reply_to'] ) . '">', __( 'Antwortet ein Besucher auf die E-Mail, landet die Antwort hier. Leer = erste Adresse unter „Benachrichtigung an“.', 'sgnl-chat' ) );
 				sgnl_chat_row( __( 'Benachrichtigung an', 'sgnl-chat' ), '<input type="text" class="large-text" name="' . $n . '[notify]" value="' . esc_attr( $o['notify'] ) . '" placeholder="' . esc_attr( get_option( 'admin_email' ) ) . '">', __( 'Eine oder mehrere Adressen (mit Komma getrennt), die bei neuen Anfragen ans Team eine E-Mail bekommen.', 'sgnl-chat' ) );
 				?>

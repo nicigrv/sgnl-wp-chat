@@ -19,7 +19,7 @@ Ersetzt Chatwoot (das alte Plugin wird beim ersten Aufruf des Dashboards deaktiv
 2. **Chat → Einstellungen**
    - API-Schlüssel von console.anthropic.com (oder in der `wp-config.php`: `define( 'SGNL_CHAT_ANTHROPIC_KEY', '…' );`)
    - Microsoft 365: Tenant-ID, Client-ID, Client-Secret (dieselbe App wie beim Anmeldeportal, Berechtigung
-     **Mail.Send** als Anwendungsberechtigung mit Administratorzustimmung) und Absender-Postfach
+     **Mail.Send** als Anwendungsberechtigung mit Administratorzustimmung) – Absender ist standardmäßig `no-reply@sgnl.de`
    - „Benachrichtigung an“: wer bei neuen Anfragen eine Mail bekommt
 3. „Test-E-Mail an mich“ und „Assistent ausprobieren“ nutzen.
 4. Helfer, die nur antworten sollen: Rolle **Chat-Team** (Redakteure und Admins dürfen ohnehin).
