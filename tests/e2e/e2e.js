@@ -31,6 +31,7 @@ async function noConsent(page) {
   await noConsent(v);
   const launcher = v.locator('.sgnl-chat__launcher');
   (await launcher.isVisible()) ? ok('Chat-Knopf sichtbar') : fail('Chat-Knopf fehlt');
+  (await v.locator('.sgnl-chat__disclaimer', { hasText: 'ohne Gewähr' }).count()) ? ok('Hinweis „KI, ohne Gewähr“ vorhanden') : fail('Hinweis „ohne Gewähr“ fehlt');
   const box = await launcher.boundingBox();
   box && box.x + box.width > 1300 ? ok('Chat-Knopf unten rechts') : fail('Chat-Knopf nicht rechts: ' + JSON.stringify(box));
   (await v.locator('#greylo-chatwoot').count()) ? fail('Chatwoot wird noch geladen') : ok('Kein Chatwoot');
@@ -51,6 +52,8 @@ async function noConsent(page) {
   await v.waitForSelector('.sgnl-chat__msg--bot .sgnl-chat__sources a', { timeout: 15000 }).then(() => ok('Assistent antwortet mit Quelle'), () => fail('Keine Antwort des Assistenten'));
   await v.waitForTimeout(300);
   await shot(v, '03-chat-antwort-assistent');
+  const sb = await v.locator('.sgnl-chat__send').boundingBox();
+  sb && Math.abs(sb.width - sb.height) < 2 && sb.width <= 46 ? ok('Senden-Knopf ist rund') : fail('Senden-Knopf nicht rund: ' + JSON.stringify(sb));
 
   await v.fill('#sgnl-chat-input', 'Ich möchte mit einem Menschen sprechen');
   await v.keyboard.press('Enter');

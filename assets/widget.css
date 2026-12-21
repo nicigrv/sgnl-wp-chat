@@ -156,10 +156,17 @@
 /* ---------- Eingabe ---------- */
 .sgnl-chat__composer { display: flex; gap: 8px; align-items: flex-end; padding: 10px 12px 12px; border-top: 1px solid var(--c-line); background: #fff; }
 .sgnl-chat__composer textarea { flex: 1; min-height: 44px; max-height: 140px; border-radius: 22px; padding: 10px 16px; }
-.sgnl-chat__send { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--c-primary); color: #fff; cursor: pointer; }
-.sgnl-chat__send:hover { filter: brightness(1.1); }
-.sgnl-chat .sgnl-chat__send svg { width: 20px !important; height: 20px !important; margin-left: 2px; }
-.sgnl-chat .sgnl-chat__send svg path { fill: #fff; }
+.sgnl-chat .sgnl-chat__send {
+	flex: 0 0 44px !important; width: 44px !important; height: 44px !important; min-width: 44px !important; max-width: 44px !important;
+	padding: 0 !important; margin: 0 !important; display: grid !important; place-items: center;
+	border: 0 !important; border-radius: 50% !important; background: var(--c-primary) !important; color: #fff !important;
+	box-shadow: 0 2px 8px rgba(31, 68, 184, .3); cursor: pointer; line-height: 0; font-size: 0;
+}
+.sgnl-chat .sgnl-chat__send:hover { filter: brightness(1.1); }
+.sgnl-chat .sgnl-chat__send svg { width: 20px !important; height: 20px !important; }
+/* Hinweis unter dem Eingabefeld */
+.sgnl-chat__disclaimer { margin: 0; padding: 0 14px 10px; background: #fff; text-align: center; font-size: 11.5px; line-height: 1.4; color: var(--c-muted); }
+.sgnl-chat__panel.is-intro .sgnl-chat__disclaimer { padding-top: 8px; border-top: 1px solid var(--c-line); background: var(--c-water); }
 .sgnl-chat__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 /* ---------- Handy: Vollbild ---------- */
