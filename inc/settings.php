@@ -36,7 +36,7 @@ function sgnl_chat_defaults() {
 		'privacy_url'    => '',
 		'retention_days' => 180,
 		'rate_limit'     => 30,
-		'position'       => 'left',
+		'position'       => 'right',
 		'extra'          => '',
 	);
 }
@@ -87,6 +87,14 @@ function sgnl_chat_migrate_texts() {
 	if ( isset( $o['greeting'] ) && 0 === strpos( str_replace( "\r", '', $o['greeting'] ), 'Hallo! 👋 Ich bin der digitale Assistent der SG Neptun Lampertheim.' ) ) {
 		$o['greeting'] = sgnl_chat_defaults()['greeting'];
 		$changed       = true;
+	}
+	// Ab 1.1.1 sitzt der Chat unten rechts (einmalig umstellen)
+	if ( ! get_option( 'sgnl_chat_pos_moved' ) ) {
+		if ( isset( $o['position'] ) && 'left' === $o['position'] ) {
+			$o['position'] = 'right';
+			$changed       = true;
+		}
+		update_option( 'sgnl_chat_pos_moved', 1, false );
 	}
 	if ( $changed ) {
 		update_option( 'sgnl_chat', $o );

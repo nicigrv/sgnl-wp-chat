@@ -112,7 +112,7 @@ function sgnl_chat_sanitize( $in ) {
 	$out['privacy_url']    = esc_url_raw( $in['privacy_url'] ?? '' );
 	$out['retention_days'] = max( 7, min( 3650, (int) ( $in['retention_days'] ?? 180 ) ) );
 	$out['rate_limit']     = max( 5, min( 500, (int) ( $in['rate_limit'] ?? 30 ) ) );
-	$out['position']       = 'right' === ( $in['position'] ?? '' ) ? 'right' : 'left';
+	$out['position']       = 'left' === ( $in['position'] ?? '' ) ? 'left' : 'right';
 	foreach ( array( 'api_key', 'graph_secret' ) as $k ) {
 		$v = trim( (string) ( $in[ $k ] ?? '' ) );
 		if ( '__delete__' === $v ) {

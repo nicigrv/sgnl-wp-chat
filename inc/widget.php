@@ -29,7 +29,7 @@ add_action( 'wp_enqueue_scripts', function () {
 		'greeting'  => $o['greeting'],
 		'replyTime' => $o['reply_time'],
 		'privacy'   => $o['privacy_url'],
-		'position'  => 'right' === $o['position'] ? 'right' : 'left',
+		'position'  => 'left' === $o['position'] ? 'left' : 'right',
 		'ai'        => sgnl_chat_ai_ready() ? 1 : 0,
 		'botName'   => sgnl_chat_bot_name(),
 	) );

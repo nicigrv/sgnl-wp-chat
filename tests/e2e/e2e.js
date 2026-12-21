@@ -32,7 +32,7 @@ async function noConsent(page) {
   const launcher = v.locator('.sgnl-chat__launcher');
   (await launcher.isVisible()) ? ok('Chat-Knopf sichtbar') : fail('Chat-Knopf fehlt');
   const box = await launcher.boundingBox();
-  box && box.x < 100 ? ok('Chat-Knopf unten links') : fail('Chat-Knopf nicht links: ' + JSON.stringify(box));
+  box && box.x + box.width > 1300 ? ok('Chat-Knopf unten rechts') : fail('Chat-Knopf nicht rechts: ' + JSON.stringify(box));
   (await v.locator('#greylo-chatwoot').count()) ? fail('Chatwoot wird noch geladen') : ok('Kein Chatwoot');
   await shot(v, '01-startseite-knopf');
   await launcher.click();

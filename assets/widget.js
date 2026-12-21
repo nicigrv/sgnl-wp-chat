@@ -73,7 +73,7 @@
 	/* ---------- Aufbau ---------- */
 	function build() {
 		root = document.createElement('div');
-		root.className = 'sgnl-chat sgnl-chat--' + (C.position || 'left');
+		root.className = 'sgnl-chat sgnl-chat--' + (C.position || 'right');
 		root.innerHTML =
 			'<button type="button" class="sgnl-chat__launcher" aria-expanded="false" aria-controls="sgnl-chat-panel" aria-label="Chat mit ' + esc(BOT) + ' öffnen">' + nep('sgnl-chat__nep--launcher') +
 				'<span class="sgnl-chat__launcher-text">Frag ' + esc(BOT) + '</span><span class="sgnl-chat__badge" hidden>1</span></button>' +
