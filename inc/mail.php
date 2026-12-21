@@ -1,6 +1,8 @@
 <?php
 /**
- * E-Mail-Versand: Microsoft 365 (Graph, App mit Client-Secret wie beim Anmeldeportal).
+ * E-Mail-Versand: Ist im Plugin SG Neptun Funktionen (ab 1.21.0) der zentrale Versand eingerichtet
+ * (Einstellungen → E-Mail-Versand), geht alles darüber. Sonst wie bisher:
+ * Microsoft 365 (Graph, App mit Client-Secret wie beim Anmeldeportal).
  * Ist Microsoft 365 nicht eingerichtet, geht die Mail über den normalen
  * WordPress-Versand (wp_mail).
  *
@@ -15,7 +17,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Ist Microsoft 365 eingerichtet?
+ * Ist der zentrale Versand (sgnl-core) eingerichtet?
+ *
+ * @return bool
+ */
+function sgnl_chat_mail_central() {
+	return function_exists( 'sgnl_mail_ready' ) && sgnl_mail_ready();
+}
+
+/**
+ * Ist Microsoft 365 im Chat selbst eingerichtet?
  *
  * @return bool
  */
@@ -74,7 +85,9 @@ function sgnl_chat_mail( $to, $subject, $html, $reply_to = '' ) {
 	if ( null !== $pre ) {
 		return $pre;
 	}
-	if ( sgnl_chat_graph_ready() ) {
+	if ( sgnl_chat_mail_central() ) {
+		delete_option( 'sgnl_chat_mail_error' ); // Störungen meldet der zentrale Versand
+	} elseif ( sgnl_chat_graph_ready() ) {
 		$tok = sgnl_chat_graph_token();
 		if ( ! is_wp_error( $tok ) ) {
 			$msg = array(

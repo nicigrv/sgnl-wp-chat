@@ -153,7 +153,7 @@ add_action( 'admin_post_sgnl_chat_tool', function () {
 		);
 	} elseif ( 'mail' === $tool ) {
 		$to  = wp_get_current_user()->user_email;
-		$res = sgnl_chat_mail( $to, 'Test: SG Neptun Chat', sgnl_chat_mail_tpl( 'Test-E-Mail', '<p>Der Mailversand des Chats funktioniert. 🎉</p><p>Versand über: ' . esc_html( sgnl_chat_graph_ready() ? 'Microsoft 365 (' . sgnl_chat_opt( 'graph_sender' ) . ')' : 'WordPress (wp_mail)' ) . '</p>' ) );
+		$res = sgnl_chat_mail( $to, 'Test: SG Neptun Chat', sgnl_chat_mail_tpl( 'Test-E-Mail', '<p>Der Mailversand des Chats funktioniert. 🎉</p><p>Versand über: ' . esc_html( sgnl_chat_mail_central() ? 'zentraler E-Mail-Versand (' . sgnl_mail_settings()['absender'] . ')' : ( sgnl_chat_graph_ready() ? 'Microsoft 365 (' . sgnl_chat_opt( 'graph_sender' ) . ')' : 'WordPress (wp_mail)' ) ) . '</p>' ) );
 		/* translators: %s: E-Mail */
 		$msg = is_wp_error( $res ) ? array( 'type' => 'error', 'text' => $res->get_error_message() ) : array( 'type' => 'success', 'text' => sprintf( __( 'Test-E-Mail an %s gesendet.', 'sgnl-chat' ), $to ) );
 		$err = get_option( 'sgnl_chat_mail_error' );
@@ -252,14 +252,33 @@ function sgnl_chat_page_settings() {
 				?>
 			</table>
 
-			<h2><?php esc_html_e( 'E-Mail (Microsoft 365)', 'sgnl-chat' ); ?></h2>
+			<h2><?php esc_html_e( 'E-Mail', 'sgnl-chat' ); ?></h2>
+			<?php $central = function_exists( 'sgnl_mail_settings_url' ); ?>
+			<?php if ( $central ) : ?>
+			<p>
+				<?php
+				if ( sgnl_chat_mail_central() ) {
+					/* translators: %s: Adresse */
+					echo esc_html( sprintf( __( 'Der Chat sendet über den zentralen E-Mail-Versand der Website von %s.', 'sgnl-chat' ), sgnl_mail_settings()['absender'] ) );
+				} elseif ( sgnl_chat_graph_ready() ) {
+					esc_html_e( 'Der Chat nutzt noch seine eigenen Zugangsdaten. Du kannst sie mit einem Klick in den zentralen E-Mail-Versand übernehmen.', 'sgnl-chat' );
+				} else {
+					esc_html_e( 'Der zentrale E-Mail-Versand ist noch nicht eingerichtet.', 'sgnl-chat' );
+				}
+				?>
+				<a href="<?php echo esc_url( sgnl_mail_settings_url() ); ?>"><?php esc_html_e( 'Einstellungen → E-Mail-Versand', 'sgnl-chat' ); ?></a>
+			</p>
+			<?php else : ?>
 			<p><?php esc_html_e( 'Dieselbe App-Registrierung wie beim Anmeldeportal. Benötigt die Anwendungsberechtigung „Mail.Send“ (Microsoft Graph) mit Administratorzustimmung. Ohne diese Angaben wird über WordPress verschickt.', 'sgnl-chat' ); ?></p>
+			<?php endif; ?>
 			<table class="form-table" role="presentation">
 				<?php
+				if ( ! $central ) {
 				sgnl_chat_row( __( 'Verzeichnis-ID (Tenant)', 'sgnl-chat' ), '<input type="text" class="regular-text code" name="' . $n . '[graph_tenant]" value="' . esc_attr( $o['graph_tenant'] ) . '">' );
 				sgnl_chat_row( __( 'Anwendungs-ID (Client)', 'sgnl-chat' ), '<input type="text" class="regular-text code" name="' . $n . '[graph_client]" value="' . esc_attr( $o['graph_client'] ) . '">' );
 				sgnl_chat_row( __( 'Geheimer Clientschlüssel', 'sgnl-chat' ), $secret( 'graph_secret', 'SGNL_CHAT_GRAPH_SECRET' ) );
 				sgnl_chat_row( __( 'Absender-Postfach', 'sgnl-chat' ), '<input type="email" class="regular-text" name="' . $n . '[graph_sender]" value="' . esc_attr( $o['graph_sender'] ) . '" placeholder="no-reply@sgnl.de">', __( 'Standard: no-reply@sgnl.de. Antworten der Besucher gehen an die Antwortadresse.', 'sgnl-chat' ) );
+				}
 				sgnl_chat_row( __( 'Antwortadresse', 'sgnl-chat' ), '<input type="email" class="regular-text" name="' . $n . '[reply_to]" value="' . esc_attr( $o['reply_to'] ) . '">', __( 'Antwortet ein Besucher auf die E-Mail, landet die Antwort hier. Leer = erste Adresse unter „Benachrichtigung an“.', 'sgnl-chat' ) );
 				sgnl_chat_row( __( 'Benachrichtigung an', 'sgnl-chat' ), '<input type="text" class="large-text" name="' . $n . '[notify]" value="' . esc_attr( $o['notify'] ) . '" placeholder="' . esc_attr( get_option( 'admin_email' ) ) . '">', __( 'Eine oder mehrere Adressen (mit Komma getrennt), die bei neuen Anfragen ans Team eine E-Mail bekommen.', 'sgnl-chat' ) );
 				?>

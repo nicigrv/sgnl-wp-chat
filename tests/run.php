@@ -283,6 +283,19 @@ sgnl_chat_mail( 'erika@example.org', 'Zweite', '<p>x</p>' );
 t_eq( count( array_filter( $calls, function ( $c ) {
 	return 'token' === $c[0];
 } ) ), 1, 'Zugriffstoken wird wiederverwendet' );
+// Zentraler Versand (sgnl-core ab 1.21.0)
+if ( function_exists( 'sgnl_mail_import_chat' ) ) {
+	wp_set_current_user( 1 );
+	t_ok( sgnl_mail_import_chat(), 'Zugangsdaten lassen sich in den zentralen Versand übernehmen' );
+	t_eq( sgnl_mail_settings()['absender'], 'info@example.org', '… mit Absenderadresse' );
+	t_ok( '' === sgnl_chat_opt( 'graph_secret' ) && 'geheim' === sgnl_mail_secret(), '… der Schlüssel liegt danach nur noch zentral' );
+	t_ok( sgnl_chat_mail_central(), 'Chat nutzt den zentralen Versand' );
+	$before = count( t_mails() );
+	t_ok( true === sgnl_chat_mail( 'erika@example.org', 'Zentral', '<p>x</p>', 'team@example.org' ), '… und verschickt darüber' );
+	t_eq( count( t_mails() ), $before + 1, '… per wp_mail' );
+	delete_option( 'sgnl_mail' );
+	delete_option( 'sgnl_mail_status' );
+}
 remove_filter( 'pre_http_request', $graph, 5 );
 update_option( 'sgnl_chat', array_merge( sgnl_chat_opt(), array( 'graph_tenant' => '', 'graph_client' => '', 'graph_secret' => '', 'graph_sender' => '' ) ) );
 
