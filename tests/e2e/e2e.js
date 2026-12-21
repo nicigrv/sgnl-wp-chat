@@ -85,8 +85,13 @@ async function noConsent(page) {
   console.log('== Antwort kommt beim Besucher an');
   await v.waitForSelector('.sgnl-chat__msg--agent', { timeout: 15000 }).then(() => ok('Antwort erscheint live im Chat'), () => fail('Antwort kommt nicht im Chat an'));
   await shot(v, '08-chat-antwort-team');
-  const mails = fs.existsSync('/tmp/sgnl-chat-mails.log') ? fs.readFileSync('/tmp/sgnl-chat-mails.log', 'utf8') : '';
-  /erika\.e2e@example\.org[^\n]*Antwort von der SG Neptun/.test(mails) ? ok('Antwort per E-Mail verschickt') : fail('Keine E-Mail an den Besucher');
+  let mailOk = false;
+  for (let i = 0; i < 20 && !mailOk; i++) {
+    const mails = fs.existsSync('/tmp/sgnl-chat-mails.log') ? fs.readFileSync('/tmp/sgnl-chat-mails.log', 'utf8') : '';
+    mailOk = mails.split('\n').some(l => l.includes('erika.e2e@example.org') && l.includes('Antwort von der SG Neptun'));
+    if (!mailOk) await v.waitForTimeout(250);
+  }
+  mailOk ? ok('Antwort per E-Mail verschickt') : fail('Keine E-Mail an den Besucher');
 
   // Neu laden: Gespräch bleibt erhalten
   await v.reload({ waitUntil: 'networkidle' });
@@ -102,6 +107,7 @@ async function noConsent(page) {
   await shot(mp, '09-handy-knopf');
   await mp.click('.sgnl-chat__launcher');
   await mp.waitForSelector('.sgnl-chat__panel:not([hidden])');
+  await mp.waitForFunction(() => document.querySelector('.sgnl-chat__panel').getAnimations().every(a => a.playState === 'finished'));
   const pb = await mp.locator('.sgnl-chat__panel').boundingBox();
   pb && pb.width >= 389 && pb.height >= 800 ? ok('Handy: Chat als Vollbild') : fail('Handy: kein Vollbild ' + JSON.stringify(pb));
   await shot(mp, '10-handy-formular');
