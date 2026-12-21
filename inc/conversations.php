@@ -24,7 +24,7 @@ function sgnl_chat_statuses() {
 	return array(
 		'waiting' => __( 'Wartet auf Antwort', 'sgnl-chat' ),
 		'open'    => __( 'Offen', 'sgnl-chat' ),
-		'bot'     => __( 'Nur Assistent', 'sgnl-chat' ),
+		'bot'     => __( 'Nur', 'sgnl-chat' ) . ' ' . sgnl_chat_bot_name(),
 		'closed'  => __( 'Erledigt', 'sgnl-chat' ),
 	);
 }
@@ -361,7 +361,7 @@ function sgnl_chat_mail_transcript( array $conv, $limit = 12 ) {
 	}
 	$h = '<div style="border-top:1px solid #DCE6F0;margin-top:18px;padding-top:12px;font-size:14px">';
 	foreach ( $rows as $m ) {
-		$who = 'visitor' === $m['sender'] ? ( $conv['name'] ? $conv['name'] : 'Besucher' ) : ( 'bot' === $m['sender'] ? 'Assistent' : sgnl_chat_agent_name( (int) $m['user_id'] ) . ' (Team)' );
+		$who = 'visitor' === $m['sender'] ? ( $conv['name'] ? $conv['name'] : 'Besucher' ) : ( 'bot' === $m['sender'] ? sgnl_chat_bot_name() : sgnl_chat_agent_name( (int) $m['user_id'] ) . ' (Team)' );
 		$h  .= '<p style="margin:0 0 10px"><strong style="color:#0B2A5B">' . esc_html( $who ) . ':</strong><br>' . sgnl_chat_md_html( $m['body'] ) . '</p>';
 	}
 	return $h . '</div>';

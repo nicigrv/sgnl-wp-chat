@@ -31,21 +31,6 @@ add_action( 'wp_enqueue_scripts', function () {
 		'privacy'   => $o['privacy_url'],
 		'position'  => 'right' === $o['position'] ? 'right' : 'left',
 		'ai'        => sgnl_chat_ai_ready() ? 1 : 0,
-		'logo'      => sgnl_chat_logo_url(),
+		'botName'   => sgnl_chat_bot_name(),
 	) );
 } );
-
-/**
- * Logo für den Kopf des Chatfensters.
- *
- * @return string
- */
-function sgnl_chat_logo_url() {
-	$icon = get_site_icon_url( 96 ); // Vereinssiegel
-	if ( $icon ) {
-		return $icon;
-	}
-	$id  = (int) get_theme_mod( 'custom_logo' );
-	$src = $id ? wp_get_attachment_image_src( $id, 'thumbnail' ) : false;
-	return $src ? $src[0] : '';
-}

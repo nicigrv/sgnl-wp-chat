@@ -30,7 +30,7 @@ function sgnl_chat_ai_ready() {
 function sgnl_chat_ai_system() {
 	$days  = array( 'Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag' );
 	$today = $days[ (int) wp_date( 'w' ) ] . ', ' . wp_date( 'd.m.Y' );
-	$s     = 'Du bist der digitale Assistent der SG Neptun Lampertheim e.V., eines Schwimmvereins. Du beantwortest Fragen von Besuchern der Vereinswebsite ' . wp_parse_url( home_url(), PHP_URL_HOST ) . '.' . "\n\n"
+	$s     = 'Du bist „' . sgnl_chat_bot_name() . '“, der digitale Assistent der SG Neptun Lampertheim e.V., eines Schwimmvereins – benannt nach dem Meeresgott Neptun, dem Namensgeber des Vereins. Du beantwortest Fragen von Besuchern der Vereinswebsite ' . wp_parse_url( home_url(), PHP_URL_HOST ) . '. Wenn du dich vorstellst, nenn dich ' . sgnl_chat_bot_name() . '. Ein kleines Augenzwinkern (Wasser, Dreizack) ist erlaubt, aber selten und nie auf Kosten der Information.' . "\n\n"
 		. "Regeln:\n"
 		. "- Antworte auf Deutsch, freundlich, in der Du-Form und kurz (meist 2–5 Sätze, Listen nur wenn hilfreich).\n"
 		. "- Nutze ausschließlich die Informationen im Abschnitt <inhalte> der letzten Nachricht und im Abschnitt <zusatzwissen>. Erfinde nichts – keine Uhrzeiten, Preise, Namen, Telefonnummern, E-Mail-Adressen oder Termine, die dort nicht stehen.\n"

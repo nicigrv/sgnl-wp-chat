@@ -56,6 +56,8 @@ add_action( 'admin_enqueue_scripts', function ( $hook ) {
 		'statuses' => sgnl_chat_statuses(),
 		'canDel'   => current_user_can( 'sgnl_chat_manage' ) ? 1 : 0,
 		'me'       => sgnl_chat_agent_name( get_current_user_id() ),
+		'bot'      => sgnl_chat_bot_name(),
+		'botImg'   => SGNL_CHAT_URL . 'assets/neptun.svg',
 		'mail'     => sgnl_chat_graph_ready() ? 'Microsoft 365 (' . sgnl_chat_opt( 'graph_sender' ) . ')' : 'WordPress-Mailversand',
 	) );
 } );
@@ -94,7 +96,7 @@ function sgnl_chat_sanitize( $in ) {
 	$in  = (array) $in;
 	$out = $old;
 	$out['enabled']        = empty( $in['enabled'] ) ? 0 : 1;
-	foreach ( array( 'title', 'model', 'graph_tenant', 'graph_client' ) as $k ) {
+	foreach ( array( 'title', 'bot_name', 'model', 'graph_tenant', 'graph_client' ) as $k ) {
 		$out[ $k ] = sanitize_text_field( $in[ $k ] ?? $old[ $k ] );
 	}
 	foreach ( array( 'greeting', 'reply_time', 'extra' ) as $k ) {
@@ -230,7 +232,8 @@ function sgnl_chat_page_settings() {
 				<?php
 				sgnl_chat_row( __( 'Chat anzeigen', 'sgnl-chat' ), '<label><input type="checkbox" name="' . $n . '[enabled]" value="1" ' . checked( $o['enabled'], 1, false ) . '> ' . esc_html__( 'Chatfenster auf der Website anzeigen', 'sgnl-chat' ) . '</label>' );
 				sgnl_chat_row( __( 'Position', 'sgnl-chat' ), '<select name="' . $n . '[position]"><option value="left"' . selected( $o['position'], 'left', false ) . '>unten links</option><option value="right"' . selected( $o['position'], 'right', false ) . '>unten rechts</option></select>' );
-				sgnl_chat_row( __( 'Überschrift', 'sgnl-chat' ), '<input type="text" class="regular-text" name="' . $n . '[title]" value="' . esc_attr( $o['title'] ) . '">' );
+				sgnl_chat_row( __( 'Name des Assistenten', 'sgnl-chat' ), '<img src="' . esc_url( SGNL_CHAT_URL . 'assets/neptun.svg' ) . '" alt="" width="44" height="44" style="vertical-align:middle;margin-right:10px;border-radius:50%"><input type="text" class="regular-text" name="' . $n . '[bot_name]" value="' . esc_attr( $o['bot_name'] ) . '">', __( 'So heißt der Assistent im Chat („Frag Neptun“) und so stellt er sich vor.', 'sgnl-chat' ) );
+				sgnl_chat_row( __( 'Fenstertitel', 'sgnl-chat' ), '<input type="text" class="regular-text" name="' . $n . '[title]" value="' . esc_attr( $o['title'] ) . '">', __( 'Für Screenreader (Beschriftung des Chatfensters).', 'sgnl-chat' ) );
 				sgnl_chat_row( __( 'Begrüßung', 'sgnl-chat' ), '<textarea class="large-text" rows="4" name="' . $n . '[greeting]">' . esc_textarea( $o['greeting'] ) . '</textarea>' );
 				sgnl_chat_row( __( 'Hinweis Antwortzeit', 'sgnl-chat' ), '<input type="text" class="large-text" name="' . $n . '[reply_time]" value="' . esc_attr( $o['reply_time'] ) . '">', __( 'Steht im Chat und in der Bestätigungs-Mail, wenn eine Frage ans Team geht.', 'sgnl-chat' ) );
 				sgnl_chat_row( __( 'Datenschutzerklärung', 'sgnl-chat' ), '<input type="url" class="regular-text" name="' . $n . '[privacy_url]" value="' . esc_attr( $raw['privacy_url'] ) . '" placeholder="' . esc_attr( (string) get_privacy_policy_url() ) . '">', __( 'Leer = Datenschutzseite von WordPress. Bitte dort einen Abschnitt zum Chat ergänzen (KI-Assistent Claude von Anthropic, Speicherdauer).', 'sgnl-chat' ) );

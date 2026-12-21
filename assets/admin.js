@@ -50,7 +50,7 @@
 		tList = window.setTimeout(loadList, 300);
 	});
 
-	var TABS = [['inbox', 'Offen'], ['waiting', 'Wartet'], ['bot', 'Nur Assistent'], ['closed', 'Erledigt'], ['all', 'Alle']];
+	var TABS = [['inbox', 'Offen'], ['waiting', 'Wartet'], ['bot', 'Nur ' + A.bot], ['closed', 'Erledigt'], ['all', 'Alle']];
 	function renderTabs() {
 		tabs.innerHTML = TABS.map(function (t) {
 			var n = t[0] === 'inbox' ? ((counts.waiting || {}).n || 0) + ((counts.open || {}).n || 0) : t[0] === 'all' ? '' : ((counts[t[0]] || {}).n || 0);
@@ -86,7 +86,7 @@
 		}
 		list.innerHTML = items.map(function (c) {
 			var who = c.name || c.email;
-			var last = (c.last_sender === 'agent' ? 'Du/Team: ' : c.last_sender === 'bot' ? 'Assistent: ' : '') + c.last;
+			var last = (c.last_sender === 'agent' ? 'Du/Team: ' : c.last_sender === 'bot' ? A.bot + ': ' : '') + c.last;
 			return '<li><button type="button" data-id="' + c.id + '" class="sgnl-ca__item' + (c.id === current ? ' is-active' : '') + (c.unread || c.status === 'waiting' ? ' is-unread' : '') + '">' +
 				'<span class="sgnl-ca__item-top"><strong>' + esc(who) + '</strong><time>' + ago(c.updated) + '</time></span>' +
 				'<span class="sgnl-ca__item-last">' + esc(last) + '</span>' +
@@ -185,10 +185,10 @@
 		var atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
 		box.innerHTML = msgs.map(function (x) {
 			if (x.from === 'system') { return '<div class="sgnl-ca__sys">' + x.html + '</div>'; }
-			var who = x.from === 'visitor' ? (conv.name || conv.email) : x.from === 'bot' ? 'Assistent' : x.from === 'note' ? 'Interne Notiz' + (x.name ? ' · ' + x.name : '') : (x.name || 'Team');
+			var who = x.from === 'visitor' ? (conv.name || conv.email) : x.from === 'bot' ? A.bot : x.from === 'note' ? 'Interne Notiz' + (x.name ? ' · ' + x.name : '') : (x.name || 'Team');
 			var src = (x.sources || []).map(function (s) { return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>'; }).join(' · ');
 			return '<div class="sgnl-ca__msg sgnl-ca__msg--' + x.from + '">' +
-				'<span class="sgnl-ca__meta">' + esc(who) + ' · ' + clock(x.time) + (x.handoff ? ' · <em>wusste es nicht sicher</em>' : '') + '</span>' +
+				'<span class="sgnl-ca__meta">' + (x.from === 'bot' ? '<img src="' + esc(A.botImg) + '" alt="" width="18" height="18" class="sgnl-ca__nep">' : '') + esc(who) + ' · ' + clock(x.time) + (x.handoff ? ' · <em>wusste es nicht sicher</em>' : '') + '</span>' +
 				'<div class="sgnl-ca__bubble">' + x.html + '</div>' +
 				(src ? '<span class="sgnl-ca__src">Quellen: ' + src + '</span>' : '') +
 				'</div>';

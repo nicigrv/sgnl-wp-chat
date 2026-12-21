@@ -21,8 +21,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 function sgnl_chat_defaults() {
 	return array(
 		'enabled'        => 1,
-		'title'          => 'Fragen an die SG Neptun',
-		'greeting'       => "Hallo! 👋 Ich bin der digitale Assistent der SG Neptun Lampertheim. Ich kenne alle Inhalte unserer Website – frag mich z. B. nach Trainingszeiten, Schwimmkursen, Terminen oder Ansprechpartnern.\n\nWenn ich nicht weiterhelfen kann, gebe ich deine Frage an unser Team weiter.",
+		'title'          => 'Frag Neptun',
+		'bot_name'       => 'Neptun',
+		'greeting'       => "Hallo, ich bin Neptun! 🔱 Der digitale Assistent der SG Neptun Lampertheim. Ich kenne alle Inhalte unserer Website – frag mich z. B. nach Trainingszeiten, Schwimmkursen, Terminen oder Ansprechpartnern.\n\nWenn ich nicht weiterhelfen kann, gebe ich deine Frage an unser Team weiter.",
 		'reply_time'     => 'Unser Team antwortet in der Regel innerhalb von 1–2 Tagen – per E-Mail und hier im Chat.',
 		'api_key'        => '',
 		'model'          => 'claude-haiku-5-5',
@@ -58,6 +59,38 @@ function sgnl_chat_opt( $key = null ) {
 		$o['privacy_url'] = (string) get_privacy_policy_url();
 	}
 	return null === $key ? $o : ( $o[ $key ] ?? null );
+}
+
+/**
+ * Name des Assistenten.
+ *
+ * @return string
+ */
+function sgnl_chat_bot_name() {
+	$n = trim( (string) sgnl_chat_opt( 'bot_name' ) );
+	return '' !== $n ? $n : 'Neptun';
+}
+
+/**
+ * Gespeicherte alte Standardtexte (vor 1.1.0) auf die neuen mit Neptun umstellen.
+ */
+function sgnl_chat_migrate_texts() {
+	$o = get_option( 'sgnl_chat' );
+	if ( ! is_array( $o ) ) {
+		return;
+	}
+	$changed = false;
+	if ( isset( $o['title'] ) && 'Fragen an die SG Neptun' === $o['title'] ) {
+		$o['title'] = 'Frag Neptun';
+		$changed    = true;
+	}
+	if ( isset( $o['greeting'] ) && 0 === strpos( str_replace( "\r", '', $o['greeting'] ), 'Hallo! 👋 Ich bin der digitale Assistent der SG Neptun Lampertheim.' ) ) {
+		$o['greeting'] = sgnl_chat_defaults()['greeting'];
+		$changed       = true;
+	}
+	if ( $changed ) {
+		update_option( 'sgnl_chat', $o );
+	}
 }
 
 /**

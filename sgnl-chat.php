@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       SG Neptun Chat
  * Plugin URI:        https://sgnl.de/
- * Description:       Chat auf der Website der SG Neptun: Ein KI-Assistent (Claude) beantwortet Fragen direkt aus den Inhalten der Website. Hilft das nicht, geht der Chat ans Team. Das Team antwortet im Dashboard – die Antwort erscheint im Chat und kommt per E-Mail (Microsoft 365). Ersetzt Chatwoot.
- * Version:           1.0.2
+ * Description:       Chat auf der Website der SG Neptun: Der KI-Assistent „Neptun“ (Claude) beantwortet Fragen direkt aus den Inhalten der Website. Hilft das nicht, geht der Chat ans Team. Das Team antwortet im Dashboard – die Antwort erscheint im Chat und kommt per E-Mail (Microsoft 365). Ersetzt Chatwoot.
+ * Version:           1.1.0
  * Requires at least: 6.6
  * Tested up to:      7.1
  * Requires PHP:      7.4
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SGNL_CHAT_VERSION', '1.0.2' );
+define( 'SGNL_CHAT_VERSION', '1.1.0' );
 define( 'SGNL_CHAT_FILE', __FILE__ );
 define( 'SGNL_CHAT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SGNL_CHAT_URL', plugin_dir_url( __FILE__ ) );
@@ -77,6 +77,7 @@ register_deactivation_hook( __FILE__, function () {
 // Nach Updates: Tabellen und Rechte aktuell halten
 add_action( 'plugins_loaded', function () {
 	if ( get_option( 'sgnl_chat_db_version' ) !== SGNL_CHAT_VERSION ) {
+		sgnl_chat_migrate_texts();
 		sgnl_chat_install();
 		sgnl_chat_caps();
 		if ( ! wp_next_scheduled( 'sgnl_chat_daily' ) ) {

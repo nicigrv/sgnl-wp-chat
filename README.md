@@ -3,7 +3,7 @@
 WordPress-Plugin für sgnl.de: Chat unten links auf der Website.
 
 1. Besucher stellen ihre Frage und geben ihre **E-Mail-Adresse** an (Pflicht, mit Einwilligung).
-2. Ein **KI-Assistent (Claude)** antwortet sofort – ausschließlich aus den Inhalten der Website
+2. Der KI-Assistent **Neptun** (Claude) – als Meeresgott mit Dreizack unten links – antwortet sofort – ausschließlich aus den Inhalten der Website
    (alle Seiten, Beiträge, Ankündigungen und Termine sind indexiert) und mit Links zur Quelle.
 3. Weiß der Assistent es nicht sicher, will der Besucher einen Menschen oder ist der Assistent nicht
    erreichbar, geht die Frage **ans Team**. Das Team wird per E-Mail benachrichtigt.

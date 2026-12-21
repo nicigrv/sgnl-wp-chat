@@ -38,7 +38,8 @@
 .sgnl-ca__msg { max-width: 78%; display: grid; gap: 3px; }
 .sgnl-ca__msg--visitor { align-self: flex-start; }
 .sgnl-ca__msg--bot, .sgnl-ca__msg--agent, .sgnl-ca__msg--note { align-self: flex-end; justify-items: end; }
-.sgnl-ca__meta { font-size: 11.5px; color: #646970; }
+.sgnl-ca__meta { font-size: 11.5px; color: #646970; display: inline-flex; align-items: center; gap: 5px; }
+.sgnl-ca__nep { border-radius: 50%; }
 .sgnl-ca__bubble { padding: 9px 13px; border-radius: 14px; background: #fff; border: 1px solid var(--line); line-height: 1.5; overflow-wrap: anywhere; }
 .sgnl-ca__bubble ul { list-style: disc; margin: 4px 0 4px 18px; }
 .sgnl-ca__msg--visitor .sgnl-ca__bubble { border-top-left-radius: 4px; }

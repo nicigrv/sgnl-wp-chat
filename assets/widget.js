@@ -4,6 +4,9 @@
 	var C = window.sgnlChat;
 	if (!C || !document.body) { return; }
 
+	var BOT = C.botName || 'Neptun';
+	var NEPTUN = '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true"><rect width="120" height="120" fill="#1F44B8"/> <circle cx="18" cy="30" r="3" fill="#8FC9EC" opacity=".55"/><circle cx="26" cy="18" r="2" fill="#8FC9EC" opacity=".45"/><circle cx="14" cy="46" r="1.6" fill="#8FC9EC" opacity=".5"/> <path d="M14 124 Q16 94 42 86 L72 86 Q98 94 104 124 Z" fill="#0B2A5B"/> <path d="M40 88 L74 124 L58 124 L32 94 Z" fill="#8FC9EC"/> <rect x="49" y="70" width="14" height="18" fill="#E9BFA3"/> <path d="M76 90 Q86 86 88 76" stroke="#F6D2B8" stroke-width="8" fill="none" stroke-linecap="round"/> <rect x="88" y="30" width="5.5" height="94" rx="2.5" fill="#FFD166" stroke="#E3A008" stroke-width="1"/> <path d="M90.75 6 L86.5 20 L89 20 L89 32 L92.5 32 L92.5 20 L95 20 Z" fill="#FFD166" stroke="#E3A008" stroke-width="1" stroke-linejoin="round"/> <path d="M77 12 L81.5 22 Q82 31 90.75 31 Q99.5 31 100 22 L104.5 12 L104.5 25 Q103.5 37 90.75 37 Q78 37 77 25 Z" fill="#FFD166" stroke="#E3A008" stroke-width="1" stroke-linejoin="round"/> <ellipse cx="90.75" cy="74" rx="6.5" ry="5.5" fill="#F6D2B8"/> <ellipse cx="56" cy="54" rx="19" ry="21" fill="#F6D2B8"/> <path d="M36 52 Q33 36 44 32 L68 32 Q79 36 76 52 Q74 43 68 41 L44 41 Q38 43 36 52 Z" fill="#EEF5FA"/> <circle cx="45" cy="60" r="4" fill="#F28C8C" opacity=".35"/><circle cx="67" cy="60" r="4" fill="#F28C8C" opacity=".35"/> <path d="M36 56 Q37 75 45 83 Q50 92 56 94 Q62 92 67 83 Q75 75 76 56 Q71 67 64 67 Q56 71 48 67 Q41 67 36 56 Z" fill="#FFFFFF" stroke="#C9D8E6" stroke-width="1"/> <path d="M46 73 q4 4 0 8 M56 78 q4 4 0 8 M66 73 q-4 4 0 8" stroke="#C9D8E6" stroke-width="1.4" fill="none" stroke-linecap="round"/> <path d="M52.5 67.5 q3.5 2.6 7 0" stroke="#9A4B3A" stroke-width="1.7" fill="none" stroke-linecap="round"/> <path d="M43 63 Q49.5 57 56 61.5 Q62.5 57 69 63 Q62.5 66.5 56 64 Q49.5 66.5 43 63 Z" fill="#FFFFFF" stroke="#C9D8E6" stroke-width=".9"/> <circle cx="49" cy="52" r="2.4" fill="#16213A"/><circle cx="63" cy="52" r="2.4" fill="#16213A"/> <circle cx="49.8" cy="51.2" r=".8" fill="#fff"/><circle cx="63.8" cy="51.2" r=".8" fill="#fff"/> <path d="M44 46.5 q5 -4 10 -1 M58 45.5 q5 -3 10 1" stroke="#FFFFFF" stroke-width="3.2" fill="none" stroke-linecap="round"/> <path d="M37 37 L41 22 L48 31 L56 15 L64 31 L71 22 L75 37 Z" fill="#FFD166" stroke="#E3A008" stroke-width="1.2" stroke-linejoin="round"/> <rect x="36.5" y="34" width="39" height="6" rx="2" fill="#FFC23C" stroke="#E3A008" stroke-width="1"/> <circle cx="56" cy="37" r="1.8" fill="#D7263D"/> <path d="M-4 110 q10 -7 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V124 H-4 Z" fill="#8FC9EC" opacity=".9"/> <path d="M-14 116 q10 -6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V124 H-14 Z" fill="#EEF5FA" opacity=".85"/></svg>';
+	function nep(cls) { return '<span class="sgnl-chat__nep ' + cls + '" aria-hidden="true">' + NEPTUN + '</span>'; }
 	var KEY = 'sgnl-chat', state = load(), root, panel, body, launcher, list, form, composer, input, badge, statusBar, polling = 0, busy = false, lastId = 0, openNow = false, conv = null;
 
 	/* ---------- Speicher ---------- */
@@ -72,12 +75,12 @@
 		root = document.createElement('div');
 		root.className = 'sgnl-chat sgnl-chat--' + (C.position || 'left');
 		root.innerHTML =
-			'<button type="button" class="sgnl-chat__launcher" aria-expanded="false" aria-controls="sgnl-chat-panel">' + ICON.chat +
-				'<span class="sgnl-chat__launcher-text">Fragen?</span><span class="sgnl-chat__badge" hidden>1</span></button>' +
+			'<button type="button" class="sgnl-chat__launcher" aria-expanded="false" aria-controls="sgnl-chat-panel" aria-label="Chat mit ' + esc(BOT) + ' öffnen">' + nep('sgnl-chat__nep--launcher') +
+				'<span class="sgnl-chat__launcher-text">Frag ' + esc(BOT) + '</span><span class="sgnl-chat__badge" hidden>1</span></button>' +
 			'<section class="sgnl-chat__panel" id="sgnl-chat-panel" role="dialog" aria-label="' + esc(C.title) + '" hidden>' +
 				'<header class="sgnl-chat__head">' +
-					(C.logo ? '<img class="sgnl-chat__logo" src="' + esc(C.logo) + '" alt="" width="40" height="40">' : '<span class="sgnl-chat__logo sgnl-chat__logo--text">SG</span>') +
-					'<div class="sgnl-chat__head-text"><strong>' + esc(C.title) + '</strong><span class="sgnl-chat__sub"></span></div>' +
+					nep('sgnl-chat__nep--head') +
+					'<div class="sgnl-chat__head-text"><strong>' + esc(BOT) + '</strong><span class="sgnl-chat__sub"></span></div>' +
 					'<button type="button" class="sgnl-chat__icon sgnl-chat__more" aria-label="Weitere Aktionen" aria-haspopup="true" aria-expanded="false">' + ICON.more + '</button>' +
 					'<button type="button" class="sgnl-chat__icon sgnl-chat__close" aria-label="Chat schließen">' + ICON.close + '</button>' +
 					'<div class="sgnl-chat__menu" hidden role="menu">' +
@@ -182,8 +185,8 @@
 		if (m.from === 'system') {
 			return '<div class="' + cls + '">' + md(m.text) + '</div>';
 		}
-		var who = m.from === 'visitor' ? '' : (m.from === 'agent' ? (m.name ? m.name + ' · Team SG Neptun' : 'Team SG Neptun') : 'Assistent');
-		h += '<div class="' + cls + '" data-id="' + (m.id || '') + '">';
+		var who = m.from === 'visitor' ? '' : (m.from === 'agent' ? (m.name ? m.name + ' · Team SG Neptun' : 'Team SG Neptun') : BOT);
+		h += '<div class="' + cls + '" data-id="' + (m.id || '') + '">' + (m.from === 'bot' ? nep('sgnl-chat__nep--msg') : '');
 		if (who) { h += '<span class="sgnl-chat__who">' + (m.from === 'agent' ? ICON.team : '') + esc(who) + '</span>'; }
 		h += '<div class="sgnl-chat__bubble">' + md(m.text) + '</div>';
 		if (m.sources && m.sources.length) {
@@ -212,7 +215,7 @@
 		var all = [greeting].concat(msgs);
 		var h = '';
 		all.forEach(function (m, i) { h += bubble(m, i === all.length - 1); });
-		if (busy) { h += '<div class="sgnl-chat__msg sgnl-chat__msg--bot"><span class="sgnl-chat__who">Assistent</span><div class="sgnl-chat__bubble sgnl-chat__typing" aria-label="schreibt"><i></i><i></i><i></i></div></div>'; }
+		if (busy) { h += '<div class="sgnl-chat__msg sgnl-chat__msg--bot">' + nep('sgnl-chat__nep--msg') + '<span class="sgnl-chat__who">' + esc(BOT) + '</span><div class="sgnl-chat__bubble sgnl-chat__typing" aria-label="schreibt"><i></i><i></i><i></i></div></div>'; }
 		list.innerHTML = h;
 		form.hidden = !!state.token;
 		panel.classList.toggle('is-intro', !state.token);
@@ -220,11 +223,11 @@
 		var sub = root.querySelector('.sgnl-chat__sub');
 		var st = conv ? conv.status : '';
 		if (st === 'waiting' || st === 'open') {
-			sub.textContent = 'Team SG Neptun';
+			sub.textContent = 'Jetzt antwortet das Team';
 			statusBar.hidden = false;
 			statusBar.innerHTML = ICON.team + '<span>' + (st === 'waiting' ? 'Beim Team – ' + esc(C.replyTime) : 'Du schreibst mit dem Team. Antworten kommen auch per E-Mail.') + '</span>';
 		} else {
-			sub.textContent = C.ai ? 'Assistent · antwortet sofort' : 'Antwort per E-Mail und hier';
+			sub.textContent = C.ai ? 'Antwortet sofort' : 'Antwort per E-Mail und hier';
 			statusBar.hidden = true;
 		}
 		input.disabled = busy;
